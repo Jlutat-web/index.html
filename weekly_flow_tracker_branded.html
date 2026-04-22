@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Weekly Flow" />
+  <title>JoAnne Lutat | Weekly Flow Tracker</title>
+  <style>
+    :root {
+      --bg: #f7f1eb;
+      --paper: #fffdfb;
+      --card: #fffaf5;
+      --ink: #473a35;
+      --muted: #7b6b64;
+      --line: #ead8cd;
+      --accent: #9d6f62;
+      --accent-2: #caa08e;
+      --soft: #f3e7df;
+      --shadow: 0 10px 28px rgba(88, 60, 50, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(202,160,142,0.16), transparent 32%),
+        linear-gradient(180deg, #faf5f1 0%, #f5ede7 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 18px 12px 36px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(157,111,98,0.16), rgba(202,160,142,0.14));
+      border: 1px solid rgba(157,111,98,0.16);
+      box-shadow: var(--shadow);
+      border-radius: 30px;
+      padding: 24px 18px 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.45;
+      max-width: 760px;
+    }
+
+    .brand-box {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(157,111,98,0.18);
+      border-radius: 18px;
+      padding: 12px 14px;
+      min-width: 250px;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      margin-bottom: 3px;
+    }
+
+    .brand-meta {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar input[type="text"],
+    .toolbar input[type="date"] {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.94);
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .toolbar input[type="text"] { min-width: 220px; flex: 1 1 220px; }
+
+    button {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: white;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(157,111,98,0.16);
+    }
+
+    button.secondary {
+      background: rgba(255,255,255,0.88);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(225px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .day-card, .section-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .day-card {
+      min-width: 225px;
+      padding: 14px;
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--soft);
+    }
+
+    .day-name {
+      font-weight: 800;
+      font-size: 1.06rem;
+    }
+
+    .day-date {
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 10px 0 6px;
+    }
+
+    textarea, input.entry {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.98rem;
+      color: var(--ink);
+      background: var(--card);
+      outline: none;
+    }
+
+    textarea:focus, input.entry:focus, .toolbar input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(202,160,142,0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 66px;
+    }
+
+    .small-entry-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .section-card {
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .conversation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px 12px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    @media print {
+      body { background: white; }
+      .wrap { max-width: 100%; padding: 0; }
+      .hero, .day-card, .section-card { box-shadow: none; }
+      button { display: none; }
+      .week-grid { overflow: visible; }
+    }
+
+    @media (max-width: 900px) {
+      h1 { font-size: 1.72rem; }
+      .wrap { padding: 14px 10px 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="brand-row">
+        <div>
+          <div class="brand-kicker">Relationship Based Business Builder</div>
+          <h1>Weekly Flow Tracker</h1>
+          <div class="sub">A simple, encouraging place to keep track of the daily touches that help relationships grow: affirmations, gratitude, notes, texts, and meaningful conversations.</div>
+        </div>
+        <div class="brand-box">
+          <div class="brand-name">JoAnne Lutat, Realtor</div>
+          <div class="brand-meta">All City Real Estate<br>(254) 346-5430<br>www.JoSellsHomesTX.com</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="titleInput" type="text" placeholder="Optional title, like: JoAnne's Week" />
+        <input id="weekStart" type="date" />
+        <button id="setWeekBtn">Load Week</button>
+        <button class="secondary" id="printBtn">Print / Save PDF</button>
+        <button class="secondary" id="clearBtn">Clear This Week</button>
+      </div>
+    </section>
+
+    <div id="weekGrid" class="week-grid"></div>
+
+    <section class="section-card">
+      <div class="section-title">Weekly Personal Conversations</div>
+      <div class="section-sub">Use these 50 spaces for in-person or phone conversations you want to remember, celebrate, and build on next week.</div>
+      <div id="conversationGrid" class="conversation-grid"></div>
+    </section>
+
+    <div class="footer-note">This tracker saves automatically on your device. For the best iPad experience, open it in Safari and use Share → Add to Home Screen.</div>
+  </div>
+
+  <script>
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function startOfWeek(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      d.setHours(0,0,0,0);
+      d.setDate(d.getDate() - day);
+      return d;
+    }
+
+    function fmtDate(date) {
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function fmtInputDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function weekKey(startDate) {
+      return `weeklyFlowBranded_${fmtInputDate(startDate)}`;
+    }
+
+    function buildDayCard(date, dayIndex, saved = {}) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'day-card';
+      wrapper.innerHTML = `
+        <div class="day-head">
+          <div class="day-name">${days[dayIndex]}</div>
+          <div class="day-date">${fmtDate(date)}</div>
+        </div>
+
+        <div class="label">Daily affirmation</div>
+        <textarea data-field="affirmation" data-day="${dayIndex}" placeholder="A thought to anchor your day..."></textarea>
+
+        <div class="label">3 gratitudes</div>
+        <div class="small-entry-list">
+          <input class="entry" data-field="gratitude1" data-day="${dayIndex}" placeholder="Gratitude 1" />
+          <input class="entry" data-field="gratitude2" data-day="${dayIndex}" placeholder="Gratitude 2" />
+          <input class="entry" data-field="gratitude3" data-day="${dayIndex}" placeholder="Gratitude 3" />
+        </div>
+
+        <div class="label">Personal notes sent</div>
+        <div class="small-entry-list">
+          <input class="entry" data-field="note1" data-day="${dayIndex}" placeholder="Name 1" />
+          <input class="entry" data-field="note2" data-day="${dayIndex}" placeholder="Name 2" />
+          <input class="entry" data-field="note3" data-day="${dayIndex}" placeholder="Name 3" />
+        </div>
+
+        <div class="label">Text messages sent</div>
+        <div class="small-entry-list">
+          <input class="entry" data-field="text1" data-day="${dayIndex}" placeholder="Name 1" />
+          <input class="entry" data-field="text2" data-day="${dayIndex}" placeholder="Name 2" />
+          <input class="entry" data-field="text3" data-day="${dayIndex}" placeholder="Name 3" />
+        </div>
+      `;
+
+      Object.keys(saved).forEach(key => {
+        const el = wrapper.querySelector(`[data-field="${key}"]`);
+        if (el) el.value = saved[key];
+      });
+      return wrapper;
+    }
+
+    function buildConversationInputs(savedList = []) {
+      const grid = document.getElementById('conversationGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 50; i++) {
+        const input = document.createElement('input');
+        input.className = 'entry';
+        input.placeholder = `Conversation ${i + 1}`;
+        input.dataset.conversation = i;
+        input.value = savedList[i] || '';
+        grid.appendChild(input);
+      }
+    }
+
+    function gatherData() {
+      const start = new Date(document.getElementById('weekStart').value + 'T00:00:00');
+      const data = {
+        title: document.getElementById('titleInput').value,
+        days: {},
+        conversations: []
+      };
+
+      document.querySelectorAll('[data-day]').forEach(el => {
+        const day = el.dataset.day;
+        const field = el.dataset.field;
+        data.days[day] = data.days[day] || {};
+        data.days[day][field] = el.value;
+      });
+
+      document.querySelectorAll('[data-conversation]').forEach(el => {
+        data.conversations[Number(el.dataset.conversation)] = el.value;
+      });
+
+      localStorage.setItem(weekKey(start), JSON.stringify(data));
+    }
+
+    function loadWeek(date) {
+      const start = startOfWeek(date);
+      document.getElementById('weekStart').value = fmtInputDate(start);
+      const key = weekKey(start);
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      document.getElementById('titleInput').value = saved.title || '';
+
+      const weekGrid = document.getElementById('weekGrid');
+      weekGrid.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        weekGrid.appendChild(buildDayCard(d, i, (saved.days && saved.days[i]) || {}));
+      }
+
+      buildConversationInputs(saved.conversations || []);
+      wireAutosave();
+    }
+
+    function wireAutosave() {
+      document.querySelectorAll('textarea, input.entry, #titleInput').forEach(el => {
+        el.removeEventListener('input', gatherData);
+        el.addEventListener('input', gatherData);
+      });
+    }
+
+    document.getElementById('setWeekBtn').addEventListener('click', () => {
+      const val = document.getElementById('weekStart').value;
+      loadWeek(val ? new Date(val + 'T00:00:00') : new Date());
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      const start = new Date(document.getElementById('weekStart').value + 'T00:00:00');
+      localStorage.removeItem(weekKey(start));
+      loadWeek(start);
+    });
+
+    loadWeek(new Date());
+  </script>
+</body>
+</html>
